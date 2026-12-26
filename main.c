@@ -1,58 +1,59 @@
 #include <stdio.h>
-#include <stdlib.h>
 
 int main(void)
 {
     FILE *file = fopen("input.txt", "r");
-    if (file == NULL)
-    {
-        printf("File couldn't open.\n");
-        return 1;
-    }
     int ch;
-    int current = 1;
-    int target = 1;
-    int distance = 0;
-    int i = 0;
+    int grid[200][200] = {0};
+    int y = 0;
+    int x = 0;
     while ((ch = fgetc(file)) != EOF)
     {
+        if (y >= 200 || x >= 200)
+        {
+            printf("Out of bounds! x=%d y=%d ch=%d\n", x, y, ch);
+            return 1;
+        }
         if (ch == '\n')
         {
-            continue; // just to be safe
+            y++;
+            x = 0;
+            continue;
         }
-        switch (ch)
+
+        if (ch == '.')
         {
-        case 'r':
-            current = target;
-            target = 1;
-            break;
-        case 'o':
-            current = target;
-            target = 2;
-            break;
-        case 'y':
-            current = target;
-            target = 3;
-            break;
-        case 'g':
-            current = target;
-            target = 4;
-            break;
-        case 'b':
-            current = target;
-            target = 5;
-            break;
-        case 'v':
-            current = target;
-            target = 6;
-            break;
+            grid[y][x] = 0;
         }
-        if (target != current)
-            distance += (target - current + 6) % 6;
         else
-            distance += 6;
-        i++;
+        {
+            grid[y][x] = 1;
+        }
+        x++;
     }
-    printf("%d\n", distance);
+    int squares = 0;
+    for (int y = 0; y < 200; y++)
+    {
+        for (int x = 0; x < 200; x++)
+        {
+            for (int i = 1; i < 200; i++)
+            {
+                if ((x + i) >= 200)
+                    break;
+                if ((y + i) >= 200)
+                    break;
+
+                if (grid[y][x] == grid[y][x + i] &&
+                    grid[y][x] == grid[y + i][x] &&
+                    grid[y][x] == grid[y + i][x + i] &&
+                    grid[y][x] == 1)
+                {
+                    squares++;
+                }
+            }
+        }
+    }
+    printf("%d\n", squares);
     fclose(file);
+    return 0;
 }
